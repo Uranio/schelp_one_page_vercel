@@ -341,6 +341,78 @@
     }
   }
 
+  function setupHiwPinned(scrolly, phoneWrap, setActive) {
+    var gsap = window.gsap, ST = window.ScrollTrigger;
+    gsap.registerPlugin(ST);
+    ST.config({ ignoreMobileResize: true });
+    var how = document.querySelector('.howitworks');
+    how.classList.add('hiw-pinned');
+    var mobileMq = window.matchMedia('(max-width: 900px)');
+
+    // Sequenza delle scene nell'ordine della pagina: sotto-scene degli step multipli
+    // (dai loro spacer) e step singoli.
+    var order = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.hiw-step'), function (step) {
+      if (step.classList.contains('hiw-step-multi')) {
+        Array.prototype.forEach.call(step.querySelectorAll('.substep-spacer'), function (sp) {
+          order.push([sp.dataset.scene, sp.dataset.subScene]);
+        });
+      } else {
+        order.push([step.dataset.scene, null]);
+      }
+    });
+    var n = order.length, cur = -1;
+    function go(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      if (i === cur) return;
+      cur = i;
+      setActive(order[i][0], order[i][1]);
+    }
+
+    // Scroll per scena: abbastanza da leggere, non così tanto da dover "macinare".
+    function perScene() { return window.innerHeight * (mobileMq.matches ? 0.55 : 0.55); }
+
+    // Il telefono riempie lo spazio disponibile (niente vuoti sotto su mobile, niente
+    // tagli sui portatili bassi).
+    var phone = phoneWrap.querySelector('.phone');
+    function fitPhone() {
+      if (!phone) return;
+      var H = window.innerHeight, W = window.innerWidth;
+      if (mobileMq.matches) {
+        var others = 0, kids = phoneWrap.children, gap = 9;
+        for (var k = 0; k < kids.length; k++) {
+          if (kids[k] !== phone) others += kids[k].getBoundingClientRect().height + gap;
+        }
+        var s = (H - others - 24) / 720;
+        s = Math.min(s, (W - 32) / 360, 0.82);
+        phone.style.setProperty('--s', Math.max(0.4, s).toFixed(3));
+      } else {
+        phone.style.setProperty('--ps', Math.min(1, (H - 64) / 720).toFixed(3));
+      }
+    }
+    fitPhone();
+
+    go(0);
+    ST.create({
+      trigger: scrolly,
+      pin: true,
+      start: 'top top',
+      end: function () { return '+=' + Math.round((n - 1) * perScene()); },
+      invalidateOnRefresh: true,
+      anticipatePin: 1,
+      snap: {
+        snapTo: 1 / (n - 1),
+        duration: { min: 0.2, max: 0.45 },
+        delay: 0.08,
+        ease: 'power2.out'
+      },
+      onRefreshInit: fitPhone,
+      onUpdate: function (self) { go(Math.round(self.progress * (n - 1))); }
+    });
+    window.addEventListener('load', function () { ST.refresh(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });
+  }
+
   function setupScrollytelling() {
     var scrolly = document.querySelector('.hiw-scrolly');
     var phoneWrap = document.querySelector('.hiw-phone-wrap');
@@ -462,6 +534,15 @@
 
       // Keep the mobile pinned-stage caption in sync (no-op visually on desktop).
       updateMobileCaption(sceneName, subSceneName);
+    }
+
+    // Con GSAP ScrollTrigger: la sezione si blocca (pin) e lo scroll fa avanzare le
+    // scene, con aggancio morbido alla scena più vicina quando ci si ferma. Scroll
+    // nativo, nessuna intercettazione della rotella: stesso comportamento su mouse,
+    // trackpad e touch. Senza GSAP resta il sistema di prima (observer + spacer).
+    if (window.gsap && window.ScrollTrigger) {
+      setupHiwPinned(scrolly, phoneWrap, setActive);
+      return;
     }
 
     var observer = new IntersectionObserver(function (entries) {
@@ -769,6 +850,7 @@
   // schermata). Fuori dalla sezione e ai bordi (prima/ultima scena) lo scroll resta
   // libero, così non si resta mai intrappolati. Solo desktop. Touch/mobile invariati.
   function setupHiwWheelSnap() {
+    if (window.gsap && window.ScrollTrigger) return; // con GSAP lo scroll resta nativo
     if (window.matchMedia('(max-width: 900px)').matches) return;
     // Respect reduced-motion: don't hijack the wheel into smooth scene-snapping.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

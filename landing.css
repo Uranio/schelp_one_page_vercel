@@ -3275,3 +3275,42 @@ button:focus-visible, a:focus-visible { outline-offset: 4px; }
   .hero-ctas { flex-direction: column; align-items: stretch; }
   .hero-cta-primary, .hero-cta-secondary { width: 100%; }
 }
+
+
+/* ============================================================
+   How it works — versione con GSAP ScrollTrigger (classe .hiw-pinned messa dal JS).
+   La sezione si blocca a tutto schermo e lo scroll fa avanzare le scene; senza GSAP
+   restano le regole precedenti (spacer + sticky).
+   ============================================================ */
+.hiw-pinned .substep-spacer,
+.hiw-pinned .hiw-tail-spacer { display: none !important; }
+
+@media (min-width: 901px) {
+  .hiw-pinned .hiw-scrolly { height: 100vh; align-items: center; }
+  .hiw-pinned .hiw-text { position: relative; height: 100%; align-self: stretch; }
+  .hiw-pinned .hiw-step,
+  .hiw-pinned .hiw-step-multi {
+    position: absolute; left: 0; right: 0; top: 50%;
+    min-height: 0; padding: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; filter: none; pointer-events: none;
+    transform: translateY(calc(-50% + 14px));
+  }
+  .hiw-pinned .hiw-step.is-active { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+  .hiw-pinned .hiw-step-head { position: static; padding-bottom: 0; }
+  .hiw-pinned .hiw-step-head::before { display: none; }
+  .hiw-pinned .hiw-substeps { margin-top: 34px; }
+  .hiw-pinned .substeps-display { position: relative; top: auto !important; min-height: 140px; }
+  .hiw-pinned .hiw-phone-wrap { position: relative; top: auto; height: auto; align-self: center; }
+  .hiw-pinned .hiw-phone-wrap .phone {
+    transform: scale(var(--ps, 1)); transform-origin: center center;
+    margin: calc((var(--ps, 1) - 1) * 360px) calc((var(--ps, 1) - 1) * 180px);
+  }
+}
+
+@media (max-width: 900px) {
+  .howitworks.hiw-pinned { padding-top: 0; padding-bottom: 0; }
+  .hiw-pinned .hiw-scrolly { display: block; height: 100vh; height: 100svh; }
+  .hiw-pinned .hiw-phone-wrap { position: relative; top: auto; height: 100%; }
+  .hiw-pinned .hiw-text { display: none; }
+}
