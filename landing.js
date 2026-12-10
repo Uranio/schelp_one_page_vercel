@@ -826,6 +826,10 @@
     setupLanguageToggle();
     startCountdown();
     setupForm();
+    // Registrazione allo Studio (al posto della lista d'attesa via email)
+    document.querySelectorAll(".hero-cta-primary").forEach(function (a) {
+      a.addEventListener("click", function () { trackLanding("signup"); });
+    });
     setupCookies();
     setupScrollytelling();
     setupHiwWheelSnap();
