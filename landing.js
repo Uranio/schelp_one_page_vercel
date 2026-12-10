@@ -344,13 +344,13 @@
   function setupHiwPinned(scrolly, phoneWrap, setActive) {
     var gsap = window.gsap, ST = window.ScrollTrigger;
     gsap.registerPlugin(ST);
+    // Su iPhone la barra di Safari che si chiude/riapre cambia l'altezza della
+    // finestra: niente ricalcoli a ogni cambio (farebbero saltare la pagina).
     ST.config({ ignoreMobileResize: true });
     var how = document.querySelector('.howitworks');
     how.classList.add('hiw-pinned');
-    var mobileMq = window.matchMedia('(max-width: 900px)');
 
-    // Sequenza delle scene nell'ordine della pagina: sotto-scene degli step multipli
-    // (dai loro spacer) e step singoli.
+    // Sequenza delle scene nell'ordine della pagina.
     var order = [];
     Array.prototype.forEach.call(document.querySelectorAll('.hiw-step'), function (step) {
       if (step.classList.contains('hiw-step-multi')) {
@@ -368,47 +368,92 @@
       cur = i;
       setActive(order[i][0], order[i][1]);
     }
-
-    // Scroll per scena: abbastanza da leggere, non così tanto da dover "macinare".
-    function perScene() { return window.innerHeight * (mobileMq.matches ? 0.55 : 0.55); }
-
-    // Il telefono riempie lo spazio disponibile (niente vuoti sotto su mobile, niente
-    // tagli sui portatili bassi).
+    // Aggancio: un gesto = una scena. Se il gesto parte da fuori sezione (si sta
+    // entrando dall'alto o dal basso) si aggancia la scena più vicina, così la
+    // prima scena non viene saltata.
+    var fromOutside = false, trig = null, step = 1 / (n - 1);
+    var dirSnap = ST.snapDirectional(step);
+    function onScrollStart() {
+      if (!trig) return;
+      var y = trig.scroll();
+      if (y < trig.start - 2 || y > trig.end + 2) fromOutside = true;
+    }
+    function settled() { fromOutside = false; }
+    var snap = {
+      snapTo: function (v, self) {
+        if (fromOutside) return Math.round(v / step) * step;
+        return dirSnap(v, self.direction);
+      },
+      onComplete: settled,
+      duration: { min: 0.2, max: 0.45 }, delay: 0.08, ease: 'power2.out'
+    };
+    ST.addEventListener('scrollStart', onScrollStart);
     var phone = phoneWrap.querySelector('.phone');
-    function fitPhone() {
-      if (!phone) return;
-      var H = window.innerHeight, W = window.innerWidth;
-      if (mobileMq.matches) {
+
+    // Altezza "piccola" dello schermo (con le barre di Safari aperte): il contenuto
+    // deve starci sempre; quando le barre si chiudono lo spazio in più si divide
+    // sopra e sotto (il palco è centrato su 100dvh), invece di finire tutto sotto.
+    function smallVh() {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      var h = probe.getBoundingClientRect().height || window.innerHeight;
+      probe.remove();
+      return Math.min(h, window.innerHeight);
+    }
+
+    go(0);
+    var mm = gsap.matchMedia();
+
+    // ---- Desktop: la sezione si blocca (pin) e lo scroll fa avanzare le scene ----
+    mm.add('(min-width: 901px)', function () {
+      function fit() {
+        if (phone) phone.style.setProperty('--ps', Math.min(1, (window.innerHeight - 64) / 720).toFixed(3));
+      }
+      fit();
+      trig = ST.create({
+        trigger: scrolly,
+        pin: true,
+        start: 'top top',
+        end: function () { return '+=' + Math.round((n - 1) * window.innerHeight * 0.55); },
+        invalidateOnRefresh: true,
+        anticipatePin: 1,
+        snap: snap,
+        onRefreshInit: fit,
+        onUpdate: function (self) { go(Math.round(self.progress * (n - 1))); }
+      });
+    });
+
+    // ---- Mobile: palco sticky (gestito dal browser, niente scatti su iOS) alto
+    // 100dvh dentro una "pista" lunga quanto le scene; GSAP legge solo l'avanzamento
+    // e aggancia la scena più vicina. ----
+    mm.add('(max-width: 900px)', function () {
+      var svh = 0;
+      function layout() {
+        svh = smallVh();
+        var per = Math.round(svh * 0.55);
+        scrolly.style.height = Math.round((n - 1) * per + svh) + 'px';
+        if (!phone) return;
+        // telefono più grande possibile nello spazio rimasto (misurato sull'altezza piccola)
         var others = 0, kids = phoneWrap.children, gap = 9;
         for (var k = 0; k < kids.length; k++) {
           if (kids[k] !== phone) others += kids[k].getBoundingClientRect().height + gap;
         }
-        var s = (H - others - 24) / 720;
-        s = Math.min(s, (W - 32) / 360, 0.82);
+        var s = Math.min((svh - others - 28) / 720, (window.innerWidth - 32) / 360, 0.82);
         phone.style.setProperty('--s', Math.max(0.4, s).toFixed(3));
-      } else {
-        phone.style.setProperty('--ps', Math.min(1, (H - 64) / 720).toFixed(3));
       }
-    }
-    fitPhone();
-
-    go(0);
-    ST.create({
-      trigger: scrolly,
-      pin: true,
-      start: 'top top',
-      end: function () { return '+=' + Math.round((n - 1) * perScene()); },
-      invalidateOnRefresh: true,
-      anticipatePin: 1,
-      snap: {
-        snapTo: 1 / (n - 1),
-        duration: { min: 0.2, max: 0.45 },
-        delay: 0.08,
-        ease: 'power2.out'
-      },
-      onRefreshInit: fitPhone,
-      onUpdate: function (self) { go(Math.round(self.progress * (n - 1))); }
+      layout();
+      trig = ST.create({
+        trigger: scrolly,
+        start: 'top top',
+        end: 'bottom bottom',
+        snap: snap,
+        onRefreshInit: layout,
+        onUpdate: function (self) { go(Math.round(self.progress * (n - 1))); }
+      });
+      return function () { scrolly.style.height = ''; };
     });
+
     window.addEventListener('load', function () { ST.refresh(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });
   }

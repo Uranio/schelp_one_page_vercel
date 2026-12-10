@@ -3310,7 +3310,13 @@ button:focus-visible, a:focus-visible { outline-offset: 4px; }
 
 @media (max-width: 900px) {
   .howitworks.hiw-pinned { padding-top: 0; padding-bottom: 0; }
-  .hiw-pinned .hiw-scrolly { display: block; height: 100vh; height: 100svh; }
-  .hiw-pinned .hiw-phone-wrap { position: relative; top: auto; height: 100%; }
+  /* la "pista" (altezza messa dal JS) + palco sticky alto quanto lo schermo VISIBILE
+     (dvh segue la barra di Safari), contenuto centrato */
+  .hiw-pinned .hiw-scrolly { display: block; }
+  .hiw-pinned .hiw-phone-wrap {
+    position: sticky; top: 0;
+    height: 100vh; height: 100dvh;
+    justify-content: center;
+  }
   .hiw-pinned .hiw-text { display: none; }
 }
