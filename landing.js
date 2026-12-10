@@ -486,6 +486,23 @@
       if (!s.classList.contains('hiw-step-multi')) observer.observe(s);
     });
 
+    // Sopra il primo trigger o sotto l'ultimo l'observer non vede nulla e il telefono
+    // restava sull'ultima scena vista (es. tornando su: "Habits" accanto a "Start from a spark").
+    var triggers = Array.prototype.slice.call(document.querySelectorAll('.substep-spacer, .hiw-step:not(.hiw-step-multi)'));
+    var edgeTick = false;
+    window.addEventListener('scroll', function () {
+      if (edgeTick || !triggers.length) return;
+      edgeTick = true;
+      requestAnimationFrame(function () {
+        edgeTick = false;
+        var mid = window.innerHeight / 2;
+        var first = triggers[0], lastT = triggers[triggers.length - 1];
+        var fr = first.getBoundingClientRect(), lr = lastT.getBoundingClientRect();
+        if (fr.top + fr.height / 2 > mid) setActive(first.dataset.scene, first.dataset.subScene || null);
+        else if (lr.top + lr.height / 2 < mid) setActive(lastT.dataset.scene, lastT.dataset.subScene || null);
+      });
+    }, { passive: true });
+
     // Initial state: first sub-scene (quick)
     if (spacers.length) {
       setActive(spacers[0].dataset.scene, spacers[0].dataset.subScene);
@@ -780,6 +797,11 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(invalidate);
 
     var animating = false;
+    // Un "gesto" = una raffica di eventi wheel senza pause. Il trackpad (e la sua
+    // inerzia) manda decine di eventi per un solo swipe: senza questo, finita
+    // l'animazione gli eventi residui facevano saltare 2-4 scene in un colpo.
+    var lastWheelTs = 0, lastDir = 0, gestureUsed = false;
+    var GESTURE_GAP = 220; // ms senza eventi = nuovo gesto
 
     window.addEventListener('wheel', function (e) {
       if (window.matchMedia('(max-width: 900px)').matches) return;
@@ -805,13 +827,17 @@
         var idx = ni + dir;
         if (idx >= 0 && idx < ys.length) targetY = ys[idx];
       }
+      var now = Date.now();
+      var newGesture = now - lastWheelTs > GESTURE_GAP || dir !== lastDir;
+      lastWheelTs = now; lastDir = dir;
+      if (newGesture) gestureUsed = false;
       if (targetY == null) return;                           // bordo → esci con scroll normale
 
       e.preventDefault();
-      if (animating) return;
-      animating = true;
+      if (animating || gestureUsed) return;                  // una scena per gesto
+      animating = true; gestureUsed = true;
       window.scrollTo({ top: targetY, behavior: 'smooth' });
-      setTimeout(function () { animating = false; }, 480);
+      setTimeout(function () { animating = false; }, 650);
     }, { passive: false });
   }
 
