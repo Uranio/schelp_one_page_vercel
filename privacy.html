@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy Schelp App </title>
-<meta name="description" content="How Schelp collects, uses and protects the information you share.">
+<title>Privacy · Schelp</title>
+<meta name="description" content="How Schelp collects, uses and protects your data on the website and in the app.">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="logo-schelp.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,62 +35,51 @@
   .cookie-table th { color: var(--fg-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
   .who { background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; margin: 0 0 8px; }
   .who p { margin: 0; font-size: 15px; }
+  h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--fg-1); margin: 22px 0 8px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+  .bar .top { margin-bottom: 0; }
+  .langs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid var(--border-subtle); }
+  .langs a { padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--fg-3); text-decoration: none; }
+  .langs a[aria-current="true"] { background: rgba(255,255,255,0.1); color: var(--fg-1); }
+  .who .addr { margin-top: 8px; color: var(--fg-3); font-size: 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 40px; }
+  .links .back { margin-top: 0; }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 600px) {
+    .cookie-table thead { display: none; }
+    .cookie-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+    .cookie-table td { display: block; border: 0; padding: 2px 0; }
+    .cookie-table td:nth-child(2), .cookie-table td:nth-child(4) { color: var(--fg-3); font-size: 13px; }
+  }
 </style>
 </head>
-<body>
+<body data-doc="privacy">
   <div class="container">
-    <a class="top" href="index.html">
-      <img src="logo-schelp.png" alt="">
-      <span>schelp</span>
-    </a>
-
-    <h1>Privacy Policy</h1>
-    <div class="updated" id="pp-updated">Last updated · —</div>
-
-    <p>This page explains what information Schelp collects on this website, how we use it, and the rights you have over it. If anything is unclear, write to <a id="pp-email-inline" href="mailto:hello@schelp.app">hello@schelp.app</a>.</p>
-
-    <h2>Who we are</h2>
-    <div class="who" id="pp-who">
-      <p>Loading…</p>
+    <div class="bar">
+      <a class="top" href="index.html">
+        <img src="logo-schelp.png" alt="">
+        <span>schelp</span>
+      </a>
+      <nav class="langs" aria-label="Lingua / Language">
+        <a id="lg-lang-it" href="?lang=it">IT</a>
+        <a id="lg-lang-en" href="?lang=en">EN</a>
+      </nav>
     </div>
-
-    <div id="pp-body"></div>
-
-    <h2>Cookies &amp; tracking</h2>
-    <div id="pp-cookies"></div>
-
+    <h1 id="lg-title">Privacy</h1>
+    <div class="updated" id="lg-updated"></div>
+    <h2 id="lg-who-title">Who we are</h2>
+    <div class="who" id="lg-who"><p>…</p></div>
+    <div id="lg-body"></div>
+    <h2 id="lg-cookies-title">Cookies</h2>
+    <div class="table-wrap" id="lg-cookies"></div>
     <hr>
-    <p class="small">If you operate from outside the EU/EEA, additional local laws (UK GDPR, CCPA, etc.) may give you equivalent or further rights — we honor them on request.</p>
-
-    <a class="back" href="index.html">Back to schelp.app</a>
+    <p class="small" id="lg-outside"></p>
+    <div class="links">
+      <a class="back" id="lg-back" href="index.html">Back to schelp.app</a>
+      <a id="lg-other" href="#"></a>
+    </div>
   </div>
-
   <script src="consent.js" defer></script>
-  <script>
-  (function () {
-    var API = /^(localhost|127\.0\.0\.1|::1|\[::1\])$/.test(location.hostname) ? "" : "https://api.apipodcast.org";
-    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-    fetch(API + "/public/legal", { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return;
-        var email = d.controller_email || "hello@schelp.app";
-        if (d.last_updated) document.getElementById("pp-updated").textContent = "Last updated · " + d.last_updated;
-        var names = [d.controller_name_1, d.controller_name_2].filter(Boolean).map(esc).join(" and ");
-        var who = "<p>Schelp is an independent project run jointly by " +
-          "<strong>" + (names || "[the joint controllers]") + "</strong> as joint data controllers (two individuals, no company). " +
-          "For privacy questions or to exercise your rights, contact us at <a href=\"mailto:" + esc(email) + "\">" + esc(email) + "</a>";
-        who += ".</p>";
-        document.getElementById("pp-who").innerHTML = who;
-        document.getElementById("pp-email-inline").setAttribute("href", "mailto:" + email);
-        document.getElementById("pp-email-inline").textContent = email;
-        if (d.privacy_body) document.getElementById("pp-body").innerHTML = d.privacy_body;
-        if (d.cookie_body) document.getElementById("pp-cookies").innerHTML = d.cookie_body;
-      })
-      .catch(function () {
-        document.getElementById("pp-who").innerHTML = "<p>For privacy questions contact <a href=\"mailto:hello@schelp.app\">hello@schelp.app</a>.</p>";
-      });
-  })();
-  </script>
+  <script src="legal.js" defer></script>
 </body>
 </html>

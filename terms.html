@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms and conditions · Schelp</title>
+<meta name="description" content="The terms for using Schelp and Schelp Studio.">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="logo-schelp.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  body { font-family: var(--font-body); color: var(--fg-2); background: var(--bg-page); margin: 0; }
+  .container { max-width: 720px; margin: 0 auto; padding: 60px 24px 80px; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; text-decoration: none; }
+  .top img { width: 36px; height: 36px; }
+  .top span { font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -0.04em; background: var(--grad-shell); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 5vw, 56px); letter-spacing: -0.03em; color: var(--fg-1); margin: 0 0 12px; line-height: 1.1; }
+  .updated { color: var(--fg-4); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; margin-bottom: 32px; }
+  h2 { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--fg-1); margin: 36px 0 12px; }
+  p { font-size: 16px; line-height: 1.65; margin: 0 0 14px; color: var(--fg-2); }
+  ul { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; line-height: 1.6; color: var(--fg-2); }
+  a { color: var(--coral-500); text-underline-offset: 2px; }
+  code { font-family: var(--font-mono); font-size: 13px; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 5px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-3); text-decoration: none; margin-top: 40px; font-size: 14px; }
+  .back:hover { color: var(--fg-1); }
+  .back::before { content: "←"; }
+  hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 40px 0; }
+  .small { color: var(--fg-4); font-size: 13px; line-height: 1.6; }
+  .cookie-table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 14px; }
+  .cookie-table th, .cookie-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  .cookie-table th { color: var(--fg-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .who { background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; margin: 0 0 8px; }
+  .who p { margin: 0; font-size: 15px; }
+  h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--fg-1); margin: 22px 0 8px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+  .bar .top { margin-bottom: 0; }
+  .langs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid var(--border-subtle); }
+  .langs a { padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--fg-3); text-decoration: none; }
+  .langs a[aria-current="true"] { background: rgba(255,255,255,0.1); color: var(--fg-1); }
+  .who .addr { margin-top: 8px; color: var(--fg-3); font-size: 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-top: 40px; }
+  .links .back { margin-top: 0; }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 600px) {
+    .cookie-table thead { display: none; }
+    .cookie-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+    .cookie-table td { display: block; border: 0; padding: 2px 0; }
+    .cookie-table td:nth-child(2), .cookie-table td:nth-child(4) { color: var(--fg-3); font-size: 13px; }
+  }
+</style>
+</head>
+<body data-doc="terms">
+  <div class="container">
+    <div class="bar">
+      <a class="top" href="index.html">
+        <img src="logo-schelp.png" alt="">
+        <span>schelp</span>
+      </a>
+      <nav class="langs" aria-label="Lingua / Language">
+        <a id="lg-lang-it" href="?lang=it">IT</a>
+        <a id="lg-lang-en" href="?lang=en">EN</a>
+      </nav>
+    </div>
+    <h1 id="lg-title">Terms and conditions</h1>
+    <div class="updated" id="lg-updated"></div>
+    <h2 id="lg-who-title">Who we are</h2>
+    <div class="who" id="lg-who"><p>…</p></div>
+    <div id="lg-body"></div>
+    <hr>
+    <p class="small" id="lg-outside"></p>
+    <div class="links">
+      <a class="back" id="lg-back" href="index.html">Back to schelp.app</a>
+      <a id="lg-other" href="#"></a>
+    </div>
+  </div>
+  <script src="consent.js" defer></script>
+  <script src="legal.js" defer></script>
+</body>
+</html>

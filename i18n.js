@@ -411,6 +411,7 @@ window.SchelpI18n = {
     // Footer
     "footer.tagline": "Schelp · podcast per la tua giornata",
     "footer.privacy": "Privacy",
+    "footer.terms": "Termini",
     "footer.social.instagram": "Schelp su Instagram",
     "footer.social.x": "Schelp su X",
     "footer.social.email": "Scrivi a Schelp",
@@ -909,6 +910,7 @@ window.SchelpI18n = {
 
     "footer.tagline": "Schelp · podcasts for your day",
     "footer.privacy": "Privacy",
+    "footer.terms": "Terms",
     "footer.social.instagram": "Schelp on Instagram",
     "footer.social.x": "Schelp on X",
     "footer.social.email": "Email Schelp",
