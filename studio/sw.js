@@ -3,7 +3,7 @@
  * - Asset con hash (/studio/assets/*): cache permanente.
  * - Font Google: cache con aggiornamento in background.
  * - API e audio: mai intercettati (l'audio offline sta in IndexedDB). */
-const VERSION = 'v2';
+const VERSION = 'v3'; // v3: svuota le copie sbagliate di asset salvate dalle versioni precedenti
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const FONTS = `fonts-${VERSION}`;
@@ -44,7 +44,9 @@ self.addEventListener('fetch', (event) => {
           (hit) =>
             hit ||
             fetch(req).then((res) => {
-              if (res.ok) c.put(req, res.clone());
+              // Mai salvare una pagina HTML al posto di un file JS/CSS (asset di una versione vecchia).
+              const type = res.headers.get('content-type') || '';
+              if (res.ok && !type.includes('text/html')) c.put(req, res.clone());
               return res;
             }),
         ),

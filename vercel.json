@@ -34,7 +34,7 @@
       "destination": "/studio/index.html"
     },
     {
-      "source": "/studio/:path*",
+      "source": "/studio/:path((?!assets/).*)",
       "destination": "/studio/index.html"
     }
   ],
