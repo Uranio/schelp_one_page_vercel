@@ -24,6 +24,8 @@
       loading: "Caricamento…", and: " e ", address: "Indirizzo",
       whoPrivacy: function (n, e) { return "Schelp è un progetto indipendente gestito da " + n + ", persone fisiche (non c’è una società), che sono <strong>contitolari del trattamento</strong> dei tuoi dati. Per domande sulla privacy o per esercitare i tuoi diritti scrivi a " + e + "."; },
       whoTerms: function (n, e) { return "Schelp è fornito da " + n + ", persone fisiche (non c’è una società). Per qualsiasi domanda scrivi a " + e + "."; },
+      whoPrivacyAnon: function (e) { return "Schelp è un progetto indipendente gestito da persone fisiche, non da una società: sono loro i <strong>titolari del trattamento</strong> dei tuoi dati. Per domande sulla privacy o per esercitare i tuoi diritti scrivi a " + e + "."; },
+      whoTermsAnon: function (e) { return "Schelp è un progetto indipendente, gestito da persone fisiche (non c’è una società). Per qualsiasi domanda scrivi a " + e + "."; },
       outside: "Se vivi fuori dall’Unione europea, le leggi del tuo Paese (per esempio UK GDPR o CCPA) possono darti diritti uguali o ulteriori: li rispettiamo su richiesta.",
       fallback: "Il testo non si è caricato. Riprova tra poco o scrivi a ",
       months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
@@ -34,6 +36,8 @@
       loading: "Loading…", and: " and ", address: "Address",
       whoPrivacy: function (n, e) { return "Schelp is an independent project run by " + n + ", two individuals (no company), who are <strong>joint controllers</strong> of your data. For privacy questions or to exercise your rights, write to " + e + "."; },
       whoTerms: function (n, e) { return "Schelp is provided by " + n + ", two individuals (no company). For any question write to " + e + "."; },
+      whoPrivacyAnon: function (e) { return "Schelp is an independent project run by individuals, not a company: they are the <strong>controllers</strong> of your data. For privacy questions or to exercise your rights, write to " + e + "."; },
+      whoTermsAnon: function (e) { return "Schelp is an independent project run by individuals (no company). For any question write to " + e + "."; },
       outside: "If you live outside the EU/EEA, local laws (UK GDPR, CCPA, etc.) may give you equivalent or further rights — we honor them on request.",
       fallback: "The text didn’t load. Try again shortly or write to ",
       months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -76,7 +80,9 @@
       var email = d.controller_email || "hello@schelp.app";
       var names = [d.controller_name_1, d.controller_name_2].filter(function (x) { return x && x.indexOf("[") !== 0; })
         .map(function (x) { return "<strong>" + esc(x) + "</strong>"; }).join(T.and);
-      var who = "<p>" + (DOC === "privacy" ? T.whoPrivacy : T.whoTerms)(names || "—", mail(email)) + "</p>";
+      var who = "<p>" + (names
+        ? (DOC === "privacy" ? T.whoPrivacy : T.whoTerms)(names, mail(email))
+        : (DOC === "privacy" ? T.whoPrivacyAnon : T.whoTermsAnon)(mail(email))) + "</p>";
       var addr = (d.controller_address || "").trim();
       if (addr && addr.indexOf("[") !== 0) who += "<p class=\"addr\">" + T.address + ": " + esc(addr) + "</p>";
       $("lg-who").innerHTML = who;
